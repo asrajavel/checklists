@@ -18,8 +18,8 @@
     });
   }
 
-  // "Hide done": one setting shared by all checklists
-  var hideTimer;
+  // "Hide done": one setting shared by all checklists. Applied on load and on toggle only,
+  // never while ticking, so rows don't move under the finger
   var hideLabel = document.createElement('label');
   hideLabel.className = 'reset-btn';
   hideLabel.innerHTML = '<input type="checkbox"> Hide done';
@@ -31,7 +31,6 @@
   });
 
   function applyHide() {
-    clearTimeout(hideTimer);
     document.querySelectorAll('.item, .section').forEach(function (el) {
       el.classList.toggle('gone', hideBox.checked && el.matches('.checked, .skipped, .completed'));
     });
@@ -49,9 +48,6 @@
     localStorage.setItem(key, JSON.stringify(indexesWith('checked')));
     localStorage.setItem(skipKey, JSON.stringify(indexesWith('skipped')));
     updateSections();
-    // Wait for a pause in tapping, so a second tap can still skip and rows don't move under the finger
-    clearTimeout(hideTimer);
-    hideTimer = setTimeout(applyHide, 2000);
   }
 
   // Tap cycles: blank -> checked (packed) -> skipped (not taking) -> blank
